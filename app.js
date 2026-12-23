@@ -1,6 +1,6 @@
 import {api,demoMode,today,addDays} from './store.js?v=20261224-10';
 import {animals,animalImage,savedChoice,validChoice,defaultChoice} from './animal-art.js?v=20261224-10';
-import {newDraft,profileEditor} from './profile-ui.js?v=20261224-10';
+import {newDraft,profileEditor} from './profile-ui.js?v=20261224-11';
 const root=document.querySelector('#app'),toast=document.querySelector('#toast');
 const S={data:null,screen:'rooms',room:null,month:null,draft:[],error:'',invite:new URLSearchParams(location.hash.slice(1)).get('invite')||'',authTab:'login',authName:'',inviteLink:'',inviteRoom:null,callOpen:false,color:'purple',animal:'cat',animalDrafts:null,characterNickname:'',busy:false,install:null};
 if(S.invite)S.authTab='signup';
