@@ -18,6 +18,7 @@ const demo={
  async session(){return read(SESSION_KEY,null)},
  async demoLogin(id){if(!demoDb().profiles.some(p=>p.id===id))throw Error('없는 사용자입니다.');write(DEMO_KEY,demoDb());return demoSession(id)},
  accounts(){return demoDb().profiles.map(({id,nickname,role})=>({id,nickname,role}))},
+ async checkNickname({invite,nickname}){const db=demoDb();if(!db.invites.some(i=>i.token===invite&&!i.used&&i.expires_at>Date.now()))throw Error('유효하지 않거나 이미 사용한 초대 링크입니다.');if(db.profiles.some(p=>p.nickname.trim().normalize('NFC').toLowerCase()===nickname.trim().normalize('NFC').toLowerCase()))throw Error('이미 사용 중인 닉네임입니다.');return {available:true}},
  async signUp({invite,nickname}){return change(db=>{const i=db.invites.find(x=>x.token===invite&&!x.used&&x.expires_at>Date.now());if(!i)throw Error('유효하지 않거나 이미 사용한 초대 링크입니다.');if(!nickname?.trim()||nickname.trim().length>20)throw Error('닉네임은 1~20자로 입력해 주세요.');const id=uid();i.used=true;db.profiles.push({id,nickname:nickname.trim(),color:'purple',character_name:'',role:'member'});return demoSession(id)})},
  async logout(){localStorage.removeItem(SESSION_KEY)},
  async snapshot(){const db=demoDb(),me=requireDemo(db);return {me,profiles:db.profiles,rooms:db.rooms,votes:db.votes}},
@@ -39,8 +40,9 @@ async function session(){let s=read(SESSION_KEY,null);if(!s?.access_token)return
 async function rpc(name,params={}){const s=await session();if(!s)throw Error('다시 로그인해 주세요.');return request('/rest/v1/rpc/'+name,params,s.access_token)}
 const live={
  async session(){const hash=new URLSearchParams(location.hash.slice(1));if(hash.has('access_token')){const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');const user=await request('/auth/v1/user',null,access_token,'GET');saveSession({access_token,refresh_token,user,expires_in:Number(hash.get('expires_in')||3600)});history.replaceState(null,'',location.pathname+location.search)}return session()},
- async signIn({email,password}){return saveSession(await request('/auth/v1/token?grant_type=password',{email,password}))},
- async signUp({email,password,invite,nickname}){const redirect=location.origin+location.pathname;const s=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{email,password,data:{invite_token:invite,nickname}});return saveSession(s)},
+ async signIn({email,password,nickname,pin}){return saveSession(email?await request('/auth/v1/token?grant_type=password',{email,password}):await request('/functions/v1/nickname-auth',{action:'login',nickname,pin}))},
+ async checkNickname({invite,nickname}){return request('/functions/v1/nickname-auth',{action:'check',invite:invite.trim(),nickname})},
+ async signUp({invite,nickname,pin}){return saveSession(await request('/functions/v1/nickname-auth',{action:'signup',invite:invite.trim(),nickname,pin}))},
  async logout(){const s=await session();try{if(s)await request('/auth/v1/logout',{},s.access_token)}finally{localStorage.removeItem(SESSION_KEY)}},
  snapshot:()=>rpc('app_snapshot'),
  saveCharacter:({nickname,character_name,color})=>rpc('app_save_character',{p_nickname:nickname,p_character_name:character_name,p_color:color}),
