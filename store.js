@@ -26,7 +26,8 @@ const demo={
  async issueInvite(){return change(db=>{requireDemo(db,true);const token=uid().replaceAll('-','')+uid().replaceAll('-','');db.invites.push({token,expires_at:Date.now()+7*86400000,used:false});return token})},
  async createRoom(r){checkRoom(r);return change(db=>{requireDemo(db,true);const id=uid();db.rooms.push({...r,title:r.title.trim(),id,status:'voting',confirmed_date:null,created_at:new Date().toISOString()});return id})},
  async saveVotes(id,dates){return change(db=>{const p=requireDemo(db);const r=db.rooms.find(r=>r.id===id);if(!r||r.status!=='voting')throw Error('투표할 수 없는 약속입니다.');if(!Array.isArray(dates)||dates.length>5||new Set(dates).size!==dates.length||dates.some(d=>!iDate(d)||d<r.start_date||d>r.end_date))throw Error('약속 기간 중 최대 5개의 날짜만 선택할 수 있어요.');db.votes=db.votes.filter(v=>v.room_id!==id||v.user_id!==p.id);for(const date of dates)db.votes.push({room_id:id,user_id:p.id,date})})},
- async confirmRoom(id,date){return change(db=>{requireDemo(db,true);const r=db.rooms.find(r=>r.id===id);if(!r||r.status!=='voting'||!iDate(date)||date<r.start_date||date>r.end_date)throw Error('확정할 수 없는 날짜입니다.');r.status='confirmed';r.confirmed_date=date})}
+ async confirmRoom(id,date){return change(db=>{requireDemo(db,true);const r=db.rooms.find(r=>r.id===id);if(!r||r.status!=='voting'||!iDate(date)||date<r.start_date||date>r.end_date)throw Error('확정할 수 없는 날짜입니다.');r.status='confirmed';r.confirmed_date=date})},
+ async manageRoom(id,action,expected){return change(db=>{requireDemo(db,true);const r=db.rooms.find(r=>r.id===id);if(!r)throw Error('이미 삭제되었거나 없는 약속방입니다.');if(r.status!==expected)throw Error('약속 상태가 변경되었어요. 새로고침하고 다시 시도해 주세요.');if(action==='unconfirm'){if(r.status!=='confirmed')throw Error('확정된 약속만 확정 취소할 수 있습니다.');r.status='voting';r.confirmed_date=null}else if(action==='cancel'){if(!['voting','confirmed'].includes(r.status))throw Error('이미 취소된 약속입니다.');r.status='cancelled'}else if(action==='delete'){db.rooms=db.rooms.filter(x=>x.id!==id);db.votes=db.votes.filter(x=>x.room_id!==id)}else throw Error('허용되지 않은 작업입니다.')})}
 };
 const base=String(config.supabaseUrl||'').replace(/\/$/,'');
 let refreshing=null;
@@ -49,6 +50,7 @@ const live={
  issueInvite:()=>rpc('app_issue_invite'),
  createRoom:r=>rpc('app_create_room',{p_title:r.title,p_description:r.description,p_start:r.start_date,p_end:r.end_date}),
  saveVotes:(id,dates)=>rpc('app_save_votes',{p_room:id,p_dates:dates}),
- confirmRoom:(id,date)=>rpc('app_confirm_room',{p_room:id,p_date:date})
+ confirmRoom:(id,date)=>rpc('app_confirm_room',{p_room:id,p_date:date}),
+ manageRoom:(id,action,expected)=>rpc('app_manage_room',{p_room:id,p_action:action,p_expected_status:expected})
 };
 export const api=demoMode?demo:live;
