@@ -1,4 +1,4 @@
-import {validChoice} from './animal-art.js?v=20261223-8';
+import {validChoice} from './animal-art.js?v=20261223-9';
 const config=window.APP_CONFIG||{};
 export const demoMode=!(config.supabaseUrl&&config.supabaseKey);
 const DEMO_KEY='our-promise-demo-v1',SESSION_KEY='our-promise-session-v1';

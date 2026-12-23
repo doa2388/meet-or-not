@@ -1,4 +1,4 @@
-import {animals,animalImage,iconImage,defaultChoice,savedChoice} from './animal-art.js?v=20261223-8';
+import {animals,animalImage,iconImage,defaultChoice,savedChoice} from './animal-art.js?v=20261223-9';
 export function newDraft(p){
  const choices=Object.fromEntries(Object.keys(animals).map(a=>[a,defaultChoice(a)]));
  const saved=savedChoice(p);if(saved)choices[saved.animal]={coat:saved.coat,detail:saved.detail};
