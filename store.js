@@ -1,0 +1,52 @@
+const config=window.APP_CONFIG||{};
+export const demoMode=!(config.supabaseUrl&&config.supabaseKey);
+const DEMO_KEY='our-promise-demo-v1',SESSION_KEY='our-promise-session-v1';
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,v)=>localStorage.setItem(key,JSON.stringify(v));
+export function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+export function addDays(date,n){let d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+const uid=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+function initial(){const start=addDays(today(),1);return {profiles:[{id:'admin',nickname:'방장',color:'purple',character_name:'',role:'admin'},{id:'friend',nickname:'친구',color:'green',character_name:'초록이',role:'member'}],rooms:[{id:'demo-room',title:'주말에 만나자!',description:'가능한 날짜를 골라줘.',start_date:start,end_date:addDays(start,29),status:'voting',confirmed_date:null,created_at:new Date().toISOString()}],votes:[{room_id:'demo-room',user_id:'friend',date:addDays(start,3)},{room_id:'demo-room',user_id:'friend',date:addDays(start,9)}],invites:[]}}
+const demoDb=()=>read(DEMO_KEY,initial());
+function change(fn){const db=demoDb();const result=fn(db);write(DEMO_KEY,db);return result}
+function demoUser(){return read(SESSION_KEY,null)?.user?.id}
+const requireDemo=(db,admin=false)=>{const p=db.profiles.find(p=>p.id===demoUser());if(!p||admin&&p.role!=='admin')throw Error('권한이 없습니다.');return p};
+const demoSession=id=>{write(SESSION_KEY,{user:{id}});return {user:{id}}};
+const iDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+function checkRoom(r){if(!r.title?.trim()||r.title.trim().length>80||String(r.description||'').length>500)throw Error('약속 이름은 1~80자, 설명은 500자 이내로 입력해 주세요.');if(!iDate(r.start_date)||!iDate(r.end_date)||r.start_date<today()||r.end_date<r.start_date||r.end_date>addDays(r.start_date,92))throw Error('오늘 이후, 최대 93일 범위로 선택해 주세요.')}
+const demo={
+ async session(){return read(SESSION_KEY,null)},
+ async demoLogin(id){if(!demoDb().profiles.some(p=>p.id===id))throw Error('없는 사용자입니다.');write(DEMO_KEY,demoDb());return demoSession(id)},
+ accounts(){return demoDb().profiles.map(({id,nickname,role})=>({id,nickname,role}))},
+ async signUp({invite,nickname}){return change(db=>{const i=db.invites.find(x=>x.token===invite&&!x.used&&x.expires_at>Date.now());if(!i)throw Error('유효하지 않거나 이미 사용한 초대 링크입니다.');if(!nickname?.trim()||nickname.trim().length>20)throw Error('닉네임은 1~20자로 입력해 주세요.');const id=uid();i.used=true;db.profiles.push({id,nickname:nickname.trim(),color:'purple',character_name:'',role:'member'});return demoSession(id)})},
+ async logout(){localStorage.removeItem(SESSION_KEY)},
+ async snapshot(){const db=demoDb(),me=requireDemo(db);return {me,profiles:db.profiles,rooms:db.rooms,votes:db.votes}},
+ async saveCharacter({nickname,character_name,color}){if(!nickname.trim()||nickname.trim().length>20||!character_name.trim()||character_name.trim().length>20||!['purple','green','peach','blue'].includes(color))throw Error('닉네임과 캐릭터 이름을 1~20자로 입력해 주세요.');change(db=>Object.assign(requireDemo(db),{nickname:nickname.trim(),character_name:character_name.trim(),color}))},
+ async issueInvite(){return change(db=>{requireDemo(db,true);const token=uid().replaceAll('-','')+uid().replaceAll('-','');db.invites.push({token,expires_at:Date.now()+7*86400000,used:false});return token})},
+ async createRoom(r){checkRoom(r);return change(db=>{requireDemo(db,true);const id=uid();db.rooms.push({...r,title:r.title.trim(),id,status:'voting',confirmed_date:null,created_at:new Date().toISOString()});return id})},
+ async saveVotes(id,dates){return change(db=>{const p=requireDemo(db);const r=db.rooms.find(r=>r.id===id);if(!r||r.status!=='voting')throw Error('투표할 수 없는 약속입니다.');if(!Array.isArray(dates)||dates.length>5||new Set(dates).size!==dates.length||dates.some(d=>!iDate(d)||d<r.start_date||d>r.end_date))throw Error('약속 기간 중 최대 5개의 날짜만 선택할 수 있어요.');db.votes=db.votes.filter(v=>v.room_id!==id||v.user_id!==p.id);for(const date of dates)db.votes.push({room_id:id,user_id:p.id,date})})},
+ async confirmRoom(id,date){return change(db=>{requireDemo(db,true);const r=db.rooms.find(r=>r.id===id);if(!r||r.status!=='voting'||!iDate(date)||date<r.start_date||date>r.end_date)throw Error('확정할 수 없는 날짜입니다.');r.status='confirmed';r.confirmed_date=date})}
+};
+const base=String(config.supabaseUrl||'').replace(/\/$/,'');
+let refreshing=null;
+async function request(path,body,token,method='POST'){
+ const res=await fetch(base+path,{method,headers:{apikey:config.supabaseKey,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json'},...(method==='GET'?{}:{body:JSON.stringify(body??{})})});
+ const raw=await res.text();let json;try{json=raw?JSON.parse(raw):null}catch{json=raw}
+ if(!res.ok)throw Error(json?.message||json?.msg||json?.error_description||'서버와 연결할 수 없습니다.');return json;
+}
+function saveSession(session){if(session?.access_token)write(SESSION_KEY,{...session,expires_at:session.expires_at||Math.floor(Date.now()/1000)+session.expires_in});return session}
+async function session(){let s=read(SESSION_KEY,null);if(!s?.access_token)return null;if(s.expires_at<=Date.now()/1000+60){if(!refreshing)refreshing=request('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(saveSession).catch(()=>{localStorage.removeItem(SESSION_KEY);return null}).finally(()=>refreshing=null);s=await refreshing}return s}
+async function rpc(name,params={}){const s=await session();if(!s)throw Error('다시 로그인해 주세요.');return request('/rest/v1/rpc/'+name,params,s.access_token)}
+const live={
+ async session(){const hash=new URLSearchParams(location.hash.slice(1));if(hash.has('access_token')){const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');const user=await request('/auth/v1/user',null,access_token,'GET');saveSession({access_token,refresh_token,user,expires_in:Number(hash.get('expires_in')||3600)});history.replaceState(null,'',location.pathname+location.search)}return session()},
+ async signIn({email,password}){return saveSession(await request('/auth/v1/token?grant_type=password',{email,password}))},
+ async signUp({email,password,invite,nickname}){const redirect=location.origin+location.pathname;const s=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{email,password,data:{invite_token:invite,nickname}});return saveSession(s)},
+ async logout(){const s=await session();try{if(s)await request('/auth/v1/logout',{},s.access_token)}finally{localStorage.removeItem(SESSION_KEY)}},
+ snapshot:()=>rpc('app_snapshot'),
+ saveCharacter:({nickname,character_name,color})=>rpc('app_save_character',{p_nickname:nickname,p_character_name:character_name,p_color:color}),
+ issueInvite:()=>rpc('app_issue_invite'),
+ createRoom:r=>rpc('app_create_room',{p_title:r.title,p_description:r.description,p_start:r.start_date,p_end:r.end_date}),
+ saveVotes:(id,dates)=>rpc('app_save_votes',{p_room:id,p_dates:dates}),
+ confirmRoom:(id,date)=>rpc('app_confirm_room',{p_room:id,p_date:date})
+};
+export const api=demoMode?demo:live;
