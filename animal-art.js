@@ -1,4 +1,4 @@
-import {catImage} from './cat-art.js?v=20261223-9';
+import {catImage} from './cat-art.js?v=20261224-10';
 const option=(label,icon)=>({label,icon});
 const white=option('흰색','cloud'),black=option('검정','heart'),tan=option('갈색','bread');
 export const animals={
@@ -10,5 +10,5 @@ export const animals={
 export function defaultChoice(animal){const a=animals[animal];return {coat:Object.keys(a.coat)[0],detail:Object.keys(a.detail)[0]}}
 export function validChoice(animal,coat,detail){return Object.hasOwn(animals,animal)&&Object.hasOwn(animals[animal].coat,coat)&&Object.hasOwn(animals[animal].detail,detail)}
 export function savedChoice(p){if(validChoice(p?.animal_type,p?.animal_coat,p?.animal_detail))return {animal:p.animal_type,coat:p.animal_coat,detail:p.animal_detail};if(validChoice('cat',p?.cat_coat,p?.cat_eye))return {animal:'cat',coat:p.cat_coat,detail:p.cat_eye};return null}
-export function animalImage(animal,coat,detail){if(!validChoice(animal,coat,detail))return '';if(animal==='cat')return catImage(coat,detail);const folder={dog:'dogs',rabbit:'rabbits',gecko:'geckos'}[animal],file=animal==='gecko'?coat:detail+'-'+coat;return '<span class="animal-sprite" data-animal="'+animal+'" data-coat="'+coat+'" data-detail="'+detail+'"><img draggable="false" src="./assets/characters/'+folder+'/'+file+'.png'+(animal==='dog'?'?v=20261223-9':'')+'" alt=""></span>'}
+export function animalImage(animal,coat,detail){if(!validChoice(animal,coat,detail))return '';if(animal==='cat')return catImage(coat,detail);const folder={dog:'dogs',rabbit:'rabbits',gecko:'geckos'}[animal],file=animal==='gecko'?coat:detail+'-'+coat;return '<span class="animal-sprite" data-animal="'+animal+'" data-coat="'+coat+'" data-detail="'+detail+'"><img draggable="false" src="./assets/characters/'+folder+'/'+file+'.png'+(animal==='dog'?'?v=20261224-10':'')+'" alt=""></span>'}
 export function iconImage(icon){return '<img class="option-icon" draggable="false" src="./assets/characters/icons/'+icon+'.png" alt="">'}

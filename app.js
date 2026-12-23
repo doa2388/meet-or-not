@@ -1,6 +1,6 @@
-import {api,demoMode,today,addDays} from './store.js?v=20261223-9';
-import {animals,animalImage,savedChoice,validChoice,defaultChoice} from './animal-art.js?v=20261223-9';
-import {newDraft,profileEditor} from './profile-ui.js?v=20261223-9';
+import {api,demoMode,today,addDays} from './store.js?v=20261224-10';
+import {animals,animalImage,savedChoice,validChoice,defaultChoice} from './animal-art.js?v=20261224-10';
+import {newDraft,profileEditor} from './profile-ui.js?v=20261224-10';
 const root=document.querySelector('#app'),toast=document.querySelector('#toast');
 const S={data:null,screen:'rooms',room:null,month:null,draft:[],error:'',invite:new URLSearchParams(location.hash.slice(1)).get('invite')||'',authTab:'login',authName:'',inviteLink:'',inviteRoom:null,callOpen:false,color:'purple',animal:'cat',animalDrafts:null,characterNickname:'',busy:false,install:null};
 if(S.invite)S.authTab='signup';
@@ -14,7 +14,7 @@ function resetCharacter(){const p=S.data.me,draft=newDraft(p);S.animal=draft.ani
 const avatar=(p,small=false)=>{const saved=savedChoice(p);return saved?'<div class="avatar animal-avatar '+(small?'small':'')+'" aria-label="'+animals[saved.animal].label+'">'+animalImage(saved.animal,saved.coat,saved.detail)+'</div>':'<div class="avatar '+(small?'small':'')+'" data-color="'+e(p?.color||'purple')+'" aria-label="캐릭터 이미지 자리">'+e((p?.nickname||'?').slice(0,1))+'</div>';};
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),3500)}
 const errorBox=()=>S.error?`<div class="err" role="alert">${e(S.error)}</div>`:'';
-function toolbar(logged=false){return `<header class="topbar"><div class="brand"><div class="brand-icon" aria-hidden="true">▦</div>만날까 말까</div><div class="right">${logged?`<span class="mobile-name">${e(S.data.me.nickname)}</span>${S.install?'<button class="text-btn" data-action="install">앱 설치</button>':''}<button class="text-btn" data-action="logout">로그아웃</button>`:''}</div></header>`}
+function toolbar(logged=false){return `<header class="topbar"><div class="brand">만날까 말까</div><div class="right">${logged?`<span class="mobile-name">${e(S.data.me.nickname)}</span>${S.install?'<button class="text-btn" data-action="install">앱 설치</button>':''}<button class="text-btn" data-action="logout">로그아웃</button>`:''}</div></header>`}
 const demoNotice=()=>demoMode?'<div class="demo">테스트 모드 · 이 브라우저에만 저장돼요. 실제 친구 초대는 Supabase 연결 후 사용할 수 있어요.</div>':'';
 function auth(){
  const signup=S.authTab==='signup',admin=S.authTab==='admin';
@@ -47,7 +47,7 @@ root.addEventListener('click',ev=>{const b=ev.target.closest('[data-action]');if
  if(['auth-login','auth-signup','auth-admin'].includes(a)){S.authTab=a==='auth-admin'?'admin':a==='auth-signup'?'signup':'login';S.error='';render();return}
  if(a==='check-nickname'){const f=root.querySelector('#signup-form');if(!f)return;const v=Object.fromEntries(new FormData(f)),out=root.querySelector('#nickname-result');if(!v.nickname.trim()||!v.invite.trim()){out.textContent='닉네임과 초대 코드를 먼저 입력해 주세요.';return}if(b.disabled)return;b.disabled=true;out.textContent='확인 중…';api.checkNickname(v).then(()=>{if(f.nickname.value===v.nickname&&f.invite.value===v.invite)out.textContent='사용 가능한 닉네임이에요.'}).catch(err=>{if(f.nickname.value===v.nickname&&f.invite.value===v.invite)out.textContent=err.message}).finally(()=>{b.disabled=false});return}
  if(a==='animal-tab'){if(Object.hasOwn(animals,b.dataset.animal)){S.animal=b.dataset.animal;S.error='';render()}return}
- if(a==='animal-option'){const field=b.dataset.field,d=S.animalDrafts[S.animal],cfg=animals[S.animal];if(['coat','detail'].includes(field)&&Object.hasOwn(cfg[field],b.dataset.value)){d[field]=b.dataset.value;S.error='';render()}return}
+ if(a==='animal-option'){const field=b.dataset.field,value=b.dataset.value,d=S.animalDrafts[S.animal],cfg=animals[S.animal];if(S.animal==='dog'&&(field==='ear'||field==='fur')){const [fur,ear]=d.detail.split('-'),next=field==='ear'?fur+'-'+value:value+'-'+ear;if(Object.hasOwn(cfg.detail,next)){d.detail=next;S.error='';render()}}else if(['coat','detail'].includes(field)&&Object.hasOwn(cfg[field],value)){d[field]=value;S.error='';render()}return}
 
  if(a==='date'){const d=b.dataset.date;if(S.draft.includes(d))S.draft=S.draft.filter(x=>x!==d);else{if(S.draft.length>=5){notify('최대 5개만 선택할 수 있어요.');return}S.draft.push(d);S.draft.sort()}render();return}
  if(a==='prev-month'||a==='next-month'){const d=new Date(S.month+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+(a==='prev-month'?-1:1));S.month=d.toISOString().slice(0,7);render();return}
