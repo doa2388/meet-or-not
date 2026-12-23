@@ -3,3 +3,5 @@
 .nickname-check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.nickname-check input{min-width:0}#nickname-result:empty{display:none}input[readonly]{background:#f3f0e9;color:var(--muted)}
 
 .status.cancelled{background:#f5e5e2;color:#97534c}.cancelled-banner{background:#fbede9;color:#94534a;border:1px solid #ead3cd;border-radius:13px;padding:20px}.cancelled-banner h2{margin-bottom:5px}.manage-actions{display:flex;gap:8px;flex-wrap:wrap}.manage-actions .btn{flex:1 1 auto}.manage-actions .btn.danger{margin-left:auto;border:1px solid #ecd5d0}
+
+.friend-controls{display:grid;gap:12px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.friend-picker{display:grid;gap:10px;padding:12px;background:#f6f3ee;border-radius:10px}.friend-option{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:7px 4px;cursor:pointer}.friend-option input{width:20px;height:20px;accent-color:var(--purple);margin:0}.friend-option span{font-weight:650;overflow-wrap:anywhere}.friend-picker .invite-url{overflow-wrap:anywhere}@media(max-width:720px){.nav{grid-template-columns:repeat(2,1fr)}}
