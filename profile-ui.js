@@ -1,0 +1,11 @@
+import {animals,animalImage,iconImage,defaultChoice,savedChoice} from './animal-art.js?v=20261223-8';
+export function newDraft(p){
+ const choices=Object.fromEntries(Object.keys(animals).map(a=>[a,defaultChoice(a)]));
+ const saved=savedChoice(p);if(saved)choices[saved.animal]={coat:saved.coat,detail:saved.detail};
+ return {animal:saved?.animal||'cat',choices};
+}
+export function profileEditor(S,e){
+ const p=S.data.me,a=S.animal,d=S.animalDrafts[a],config=animals[a];
+ const group=(field,label,opts)=>'<div class="profile-options-section"><h2>'+label+'</h2><div class="character-options profile-options '+(Object.keys(opts).length===6?'six-options':Object.keys(opts).length===5?'five-options':'detail-options')+'" role="group" aria-label="'+label+' 선택">'+Object.entries(opts).map(([key,o])=>'<button type="button" class="character-option '+(d[field]===key?'selected':'')+'" data-action="animal-option" data-field="'+field+'" data-value="'+key+'" aria-pressed="'+(d[field]===key)+'">'+iconImage(o.icon)+'<span>'+o.label+'</span></button>').join('')+'</div></div>';
+ return '<div class="title-row"><h1>프로필 설정</h1></div><section class="card character-editor"><form id="character-form" class="form"><div class="animal-tabs" role="group" aria-label="동물 선택">'+Object.entries(animals).map(([id,x])=>'<button type="button" class="'+(a===id?'current':'')+'" data-action="animal-tab" data-animal="'+id+'" aria-pressed="'+(a===id)+'">'+x.label+'</button>').join('')+'</div><div class="character-stage"><div class="character-art">'+animalImage(a,d.coat,d.detail)+'</div><strong>'+e(S.characterNickname||p.nickname)+'</strong><span class="character-summary">'+config.coat[d.coat].label+(config.detailLabel?' · '+config.detail[d.detail].label:'')+'</span></div>'+group('coat',config.coatLabel,config.coat)+(config.detailLabel?'<hr class="profile-divider">'+group('detail',config.detailLabel,config.detail):'')+'<hr class="profile-divider"><div class="field"><label for="character-nickname">닉네임</label><input id="character-nickname" name="nickname" required maxlength="20" value="'+e(S.characterNickname)+'">'+(p.pin_enabled?'<p class="hint">닉네임을 변경하면 다음 로그인부터 새 닉네임과 기존 PIN을 사용해요.</p>':'')+'</div><button type="submit" class="btn full">저장하기</button></form></section>';
+}

@@ -1,3 +1,4 @@
+import {validChoice} from './animal-art.js?v=20261223-8';
 const config=window.APP_CONFIG||{};
 export const demoMode=!(config.supabaseUrl&&config.supabaseKey);
 const DEMO_KEY='our-promise-demo-v1',SESSION_KEY='our-promise-session-v1';
@@ -24,6 +25,7 @@ const demo={
  async logout(){localStorage.removeItem(SESSION_KEY)},
  async snapshot(){const db=demoDb(),me=requireDemo(db),admin=me.role==='admin';const rooms=db.rooms.filter(r=>admin||db.room_members.some(m=>m.room_id===r.id&&m.user_id===me.id)),ids=new Set(rooms.map(r=>r.id)),room_members=db.room_members.filter(m=>ids.has(m.room_id)),profileIds=new Set(room_members.map(m=>m.user_id));return {me,profiles:db.profiles.filter(p=>admin||p.id===me.id||profileIds.has(p.id)),rooms,votes:db.votes.filter(v=>ids.has(v.room_id)),room_members}},
  async saveCharacter({nickname,character_name,color}){if(!nickname.trim()||nickname.trim().length>20||!character_name.trim()||character_name.trim().length>20||!['purple','green','peach','blue'].includes(color))throw Error('닉네임과 캐릭터 이름을 1~20자로 입력해 주세요.');change(db=>Object.assign(requireDemo(db),{nickname:nickname.trim(),character_name:character_name.trim(),color}))},
+ async saveProfile({nickname,animal,coat,detail}){const nn=nickname?.trim().normalize('NFC');if(!nn||nn.length>20)throw Error('닉네임은 1~20자로 입력해 주세요.');if(!validChoice(animal,coat,detail))throw Error('캐릭터 옵션을 확인해 주세요.');change(db=>{const p=requireDemo(db);if(db.profiles.some(other=>other.id!==p.id&&other.nickname.trim().normalize('NFC').toLowerCase()===nn.toLowerCase()))throw Error('이미 사용 중인 닉네임입니다.');Object.assign(p,{nickname:nn,character_name:nn,animal_type:animal,animal_coat:coat,animal_detail:detail});if(animal==='cat')Object.assign(p,{cat_coat:coat,cat_eye:detail})})},
  async saveCatCharacter({nickname,coat,eye}){if(!nickname?.trim()||nickname.trim().length>20||!Object.hasOwn({white:'올흰',black:'깜고',tuxedo:'턱시도',orange:'치즈',calico:'삼색',cow:'젖소'},coat)||!Object.hasOwn({amber:'호박색',green:'초록색',blue:'하늘색',copper:'구리색'},eye))throw Error('캐릭터 옵션을 확인해 주세요.');change(db=>{const p=requireDemo(db);if(p.pin_enabled&&nickname.trim()!==p.nickname)throw Error('가입한 닉네임은 변경할 수 없습니다.');Object.assign(p,{nickname:nickname.trim(),character_name:nickname.trim(),cat_coat:coat,cat_eye:eye})})},
  async issueInvite(){return change(db=>{requireDemo(db,true);const token=uid().replaceAll('-','')+uid().replaceAll('-','');db.invites.push({token,expires_at:Date.now()+7*86400000,used:false});return token})},
  async issueRoomInvite(id){return change(db=>{requireDemo(db,true);const r=db.rooms.find(x=>x.id===id);if(!r||r.status==='cancelled')throw Error('초대할 수 없는 약속방입니다.');const token=uid().replaceAll('-','')+uid().replaceAll('-','');db.invites.push({token,room_id:id,expires_at:Date.now()+7*86400000,used:false});return token})},
@@ -51,6 +53,7 @@ const live={
  async logout(){const s=await session();try{if(s)await request('/auth/v1/logout',{},s.access_token)}finally{localStorage.removeItem(SESSION_KEY)}},
  snapshot:()=>rpc('app_snapshot'),
  saveCharacter:({nickname,character_name,color})=>rpc('app_save_character',{p_nickname:nickname,p_character_name:character_name,p_color:color}),
+ saveProfile:({nickname,animal,coat,detail})=>rpc('app_save_profile',{p_nickname:nickname,p_animal:animal,p_coat:coat,p_detail:detail}),
  saveCatCharacter:({nickname,coat,eye})=>rpc('app_save_cat_character',{p_nickname:nickname,p_coat:coat,p_eye:eye}),
  issueInvite:()=>rpc('app_issue_invite'),
  issueRoomInvite:id=>rpc('app_issue_room_invite',{p_room:id}),
