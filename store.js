@@ -1,5 +1,5 @@
 import {validChoice} from './animal-art.js?v=20261224-10';
-import {canCreate,canManage} from './permissions.js?v=20261224-14';
+import {canCreate,canManage} from './permissions.js?v=20261224-15';
 const config=window.APP_CONFIG||{};
 export const demoMode=!(config.supabaseUrl&&config.supabaseKey);
 const DEMO_KEY='our-promise-demo-v1',SESSION_KEY='our-promise-session-v1';
@@ -33,6 +33,7 @@ const demo={
  async saveCatCharacter({nickname,coat,eye}){if(!nickname?.trim()||nickname.trim().length>20||!Object.hasOwn({white:'올흰',black:'깜고',tuxedo:'턱시도',orange:'치즈',calico:'삼색',cow:'젖소'},coat)||!Object.hasOwn({amber:'호박색',green:'초록색',blue:'하늘색',copper:'구리색'},eye))throw Error('캐릭터 옵션을 확인해 주세요.');change(db=>{const p=requireDemo(db);if(p.pin_enabled&&nickname.trim()!==p.nickname)throw Error('가입한 닉네임은 변경할 수 없습니다.');Object.assign(p,{nickname:nickname.trim(),character_name:nickname.trim(),cat_coat:coat,cat_eye:eye})})},
  async setRoomCreator(id,allowed){return change(db=>{requireDemo(db,true);const p=db.profiles.find(x=>x.id===id&&x.role==='member');if(!p||typeof allowed!=='boolean')throw Error('권한을 설정할 회원을 찾을 수 없어요.');p.can_create_room=allowed})},
  async friendRequest(nickname){return change(db=>{const me=requireDemo(db),n=String(nickname||'').trim().normalize('NFC').toLowerCase();if(!n||n.length>20)throw Error('친구 닉네임을 입력해 주세요.');const p=db.profiles.find(x=>x.nickname.trim().normalize('NFC').toLowerCase()===n);if(!p)throw Error('해당 닉네임의 친구를 찾을 수 없어요.');if(p.id===me.id)throw Error('자신에게는 친구 신청할 수 없어요.');if(pairFor(db,me.id,p.id))throw Error('이미 신청했거나 친구로 등록된 회원이에요.');if(db.friendships.filter(f=>f.requested_by===me.id&&f.status==='pending').length>=20)throw Error('보낸 친구 신청을 먼저 정리해 주세요.');db.friendships.push({a:me.id,b:p.id,requested_by:me.id,status:'pending',created_at:new Date().toISOString()})})},
+ async friendRequestFromRoom(id,other){return change(db=>{const me=requireDemo(db),r=db.rooms.find(x=>x.id===id);if(other===me.id)throw Error('자신에게는 친구 신청할 수 없어요.');if(!r||!(me.role==='admin'||db.room_members.some(m=>m.room_id===id&&m.user_id===me.id)))throw Error('접근 권한이 없습니다.');if(!db.room_members.some(m=>m.room_id===id&&m.user_id===other)||!db.votes.some(v=>v.room_id===id&&v.user_id===other&&(!r.confirmed_date||r.status==='voting'||v.date===r.confirmed_date)))throw Error('이 미니룸에 있는 친구만 선택할 수 있어요.');if(pairFor(db,me.id,other))throw Error('이미 신청했거나 친구로 등록된 회원이에요.');if(db.friendships.filter(f=>f.requested_by===me.id&&f.status==='pending').length>=20)throw Error('보낸 친구 신청을 먼저 정리해 주세요.');db.friendships.push({a:me.id,b:other,requested_by:me.id,status:'pending',created_at:new Date().toISOString()})})},
  async friendAction(other,action){return change(db=>{const me=requireDemo(db),f=pairFor(db,me.id,other);if(!f)throw Error('이미 변경된 친구 관계예요.');if(action==='accept'&&f.status==='pending'&&f.requested_by!==me.id){f.status='accepted';return}if((action==='decline'&&f.status==='pending'&&f.requested_by!==me.id)||(action==='cancel'&&f.status==='pending'&&f.requested_by===me.id)||(action==='remove'&&f.status==='accepted')){db.friendships=db.friendships.filter(x=>x!==f);return}throw Error('허용되지 않은 친구 관계 작업이에요.')})},
  async issueInvite(){return change(db=>{requireDemo(db,true);const token=uid().replaceAll('-','')+uid().replaceAll('-','');db.invites.push({token,expires_at:Date.now()+7*86400000,used:false});return token})},
  async issueRoomInvite(id){return change(db=>{requireDemo(db,true);const r=db.rooms.find(x=>x.id===id);if(!r||r.status==='cancelled')throw Error('초대할 수 없는 약속방입니다.');const token=uid().replaceAll('-','')+uid().replaceAll('-','');db.invites.push({token,room_id:id,expires_at:Date.now()+7*86400000,used:false});return token})},
@@ -69,6 +70,7 @@ const live={
  saveCatCharacter:({nickname,coat,eye})=>rpc('app_save_cat_character',{p_nickname:nickname,p_coat:coat,p_eye:eye}),
  setRoomCreator:(id,allowed)=>rpc('app_set_room_creator',{p_user:id,p_allowed:allowed}),
  friendRequest:nickname=>rpc('app_friend_request',{p_nickname:nickname}),
+ friendRequestFromRoom:(id,other)=>rpc('app_friend_request_from_room',{p_room:id,p_other:other}),
  friendAction:(other,action)=>rpc('app_friend_action',{p_other:other,p_action:action}),
  issueInvite:()=>rpc('app_issue_invite'),
  issueRoomInvite:id=>rpc('app_issue_room_invite',{p_room:id}),

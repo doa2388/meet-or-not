@@ -7,3 +7,17 @@
 .user-menu .friend-menu-item{display:flex;align-items:center;justify-content:space-between;gap:8px}.friend-request-dot{display:inline-grid;place-items:center;border-radius:100px;background:#d65e61;color:#fff;font-size:11px;min-width:18px;height:18px;padding:0 4px;line-height:1}.user-menu-trigger .friend-request-dot{background:#d65e61;color:white;margin-left:4px;min-width:8px;width:8px;height:8px;vertical-align:middle;padding:0}
 .friend-picker .friend-manage-link{padding:0;text-align:left}
 @media(max-width:420px){.member-admin-row{gap:8px}.member-admin-row>.avatar{width:36px;height:36px}.member-permissions{gap:4px}.creator-switch{font-size:11px;gap:5px}.friend-row-actions .btn{padding:7px 9px}}
+
+/* Species retain their original sprite, size and position; only detail-room actors become buttons. */
+.mini-actor-click{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;border-radius:8px;touch-action:manipulation}
+.mini-actor-click:hover,.mini-actor-click:focus-visible{outline:2px solid #fff5d3;outline-offset:2px;filter:drop-shadow(0 0 2px #573c2c77)}
+.mini-actor-click:active{filter:brightness(1.06)}
+.room-person-dialog{position:relative;width:min(100%,290px);text-align:center;justify-items:center;gap:11px;padding:24px 18px 18px}
+.room-person-dialog h2{font-size:18px;margin:0;overflow-wrap:anywhere;max-width:100%}
+.room-person-dialog .person-close{position:absolute;top:6px;right:8px;padding:5px 9px;font-size:18px}
+.person-avatar{width:95px;height:95px;display:grid;place-items:center}
+.person-avatar>.avatar{width:95px;height:95px;border-radius:0;background:transparent;border:0;box-shadow:none}
+.person-avatar>.avatar .cat-sprite,.person-avatar>.avatar .animal-sprite{width:100%;height:100%}
+.person-status{display:block;width:100%;padding:10px 8px;border-radius:9px;font-size:13px;font-weight:750}
+.person-status.accepted{background:#e3efdf;color:#487047}.person-status.pending{background:#f2e6d5;color:#89643d}
+.person-actions{display:flex;width:100%;gap:8px}.person-actions .btn{flex:1}
