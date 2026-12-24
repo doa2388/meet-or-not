@@ -1,0 +1,27 @@
+.photo-album{display:grid;gap:10px;min-width:0}
+.album-heading{display:flex;align-items:center;justify-content:space-between;padding:0 3px}
+.album-heading h2{font-size:18px;margin:0}
+.corkboard{border:18px solid #92613c;border-image:url('./assets/album/wood-frame.png') 24 stretch;box-sizing:border-box;border-radius:14px;background:#d8a16a url('./assets/album/cork.png') repeat;background-size:144px 64px;background-clip:padding-box;padding:clamp(8px,3.5vw,30px);box-shadow:0 3px 7px #523a2323;container-type:inline-size}
+.polaroid-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,3vw,24px);align-items:center;justify-items:stretch;max-width:600px;margin:auto}
+.polaroid-grid.count-1{grid-template-columns:minmax(0,1fr);max-width:230px}.polaroid-grid.count-2{max-width:500px}.polaroid-grid.count-3,.polaroid-grid.count-5{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.3vw,19px)}
+.polaroid-grid.count-4{max-width:490px}
+.polaroid{position:relative;display:grid;min-width:0;gap:5px;background:#fff6e4;border:1px solid #9b7658;padding:clamp(5px,1.8cqw,13px) clamp(5px,1.8cqw,13px) clamp(7px,2cqw,16px);border-radius:2px;box-shadow:2px 4px 0 #754e3650;color:#664e40;font:inherit;text-align:center;isolation:isolate}
+button.polaroid{cursor:pointer;width:100%}button.polaroid:hover,button.polaroid:focus-visible{outline:2px solid #8d704c;outline-offset:3px;filter:brightness(1.04)}
+.polaroid.tilt-0{transform:rotate(-3deg)}.polaroid.tilt-1{transform:rotate(2deg)}.polaroid.tilt-2{transform:rotate(-1deg)}.polaroid.tilt-3{transform:rotate(3deg)}.polaroid.tilt-4{transform:rotate(-2deg)}
+.polaroid-picture{display:grid;place-items:center;aspect-ratio:1;min-width:0;overflow:hidden;background:#dfc6b1;border:1px solid #c4a58a}
+.polaroid-picture.filled{background:#e1cebb}.album-photo{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.polaroid-picture>.album-ghost{display:grid;place-items:center;width:75%;height:75%;opacity:.25;filter:grayscale(1) sepia(.7);pointer-events:none}
+.album-ghost .cat-sprite,.album-ghost .animal-sprite{width:100%;height:100%;min-width:0}
+.album-initial{font-size:clamp(20px,5cqw,40px);font-weight:800}
+.polaroid-name{display:block;min-height:1.25em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,3cqw,15px);font-weight:750;line-height:1.25}
+.album-pin{--pin:#dc7779;position:absolute;z-index:2;width:clamp(12px,4cqw,23px);height:clamp(12px,4cqw,23px);top:0;left:50%;transform:translate(-50%,-42%);background:var(--pin);border:2px solid #654837;border-radius:35%;box-shadow:inset 0 3px #ffffff6b,0 2px #5d3c2f99;clip-path:polygon(23% 0,77% 0,77% 10%,93% 23%,93% 77%,77% 93%,23% 93%,7% 77%,7% 23%,23% 10%)}
+.pin-1{--pin:#93af70}.pin-2{--pin:#dfb44e}.pin-3{--pin:#8ab4cb}
+.album-empty{grid-column:1/-1;text-align:center;background:#fff5e4d9;padding:15px;border-radius:8px;margin:0;color:#694d38}
+.album-hint{font-size:12px;color:var(--muted);text-align:center;margin:0}
+.album-retry{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#a45a4f}
+.album-dialog-shade{position:fixed;inset:0;background:#30251cb3;z-index:100;display:grid;place-items:center;padding:20px}
+.album-dialog{display:grid;gap:14px;background:#fff6e4;border:1px solid #b79b80;border-radius:14px;padding:16px;width:min(100%,390px);max-height:90vh;overflow:auto;box-shadow:0 15px 40px #20170d65}
+.album-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.album-dialog-head h2{margin:0;font-size:17px}.album-dialog-head .text-btn{font-size:20px}
+.album-dialog-image{aspect-ratio:1;background:#e1cebb;overflow:hidden;border:1px solid #c6a88c}
+.album-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.corkboard{border-width:13px;padding:15px 12px}.polaroid-grid.count-3,.polaroid-grid.count-5{gap:7px}.polaroid{gap:4px}.album-pin{border-width:1px}}
