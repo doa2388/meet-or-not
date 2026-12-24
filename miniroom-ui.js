@@ -1,8 +1,8 @@
 import {animalImage,savedChoice} from './animal-art.js?v=20261224-10';
-import {today} from './store.js?v=20261224-15';
-import {photoAlbum} from './album-ui.js?v=20261224-15';
-import {canCreate,canManage,incomingFriends} from './permissions.js?v=20261224-15';
-import {creatorControl} from './friends-ui.js?v=20261224-15';
+import {today} from './store.js?v=20261224-17';
+import {photoAlbum} from './album-ui.js?v=20261224-17';
+import {canCreate,canManage,incomingFriends} from './permissions.js?v=20261224-17';
+import {creatorControl} from './friends-ui.js?v=20261224-17';
 export const scenes={park:'공원',home:'집 안'};
 export function roomState(r,date=today()){return r.status==='cancelled'?'cancelled':r.status==='confirmed'&&r.confirmed_date<date?'finished':r.status==='confirmed'?'confirmed':'voting'}
 export const stateLabels={voting:'투표 중',confirmed:'확정! 그때 만나요',finished:'약속 종료',cancelled:'취소된 약속'};
@@ -31,8 +31,8 @@ export function miniroom(r,profiles,votes,e,compact=false,viewerId=null){
 }
 export function userMenu(S,e){
  if(!S.data)return '';
- const admin=S.data.me.role==='admin',pending=incomingFriends(S.data).length;
- return '<div class="user-menu-wrap"><button type="button" class="user-menu-trigger" data-action="toggle-user-menu" aria-expanded="'+S.userMenu+'" aria-label="사용자 메뉴">'+e(S.data.me.nickname)+(pending?'<span class="friend-request-dot" aria-label="받은 친구 신청 있음"></span>':'')+' <span aria-hidden="true">⌄</span></button>'+(S.userMenu?'<div class="user-menu" role="group" aria-label="계정 메뉴"><button data-action="character" type="button">개인 설정</button><button class="friend-menu-item" data-action="friends" type="button">친구 관리'+(pending?'<span class="friend-request-dot">'+pending+'</span>':'')+'</button>'+(admin?'<button data-action="admin" type="button">관리자 메뉴</button>':'')+(S.install?'<button data-action="install" type="button">앱 설치</button>':'')+'<button class="logout-item" data-action="logout" type="button">로그아웃</button></div>':'')+'</div>';
+ const admin=S.data.me.role==='admin',pending=S.friendNoticeCount??incomingFriends(S.data).length,count=pending>99?'99+':pending;
+ return '<div class="user-controls"><div class="user-menu-wrap"><button type="button" class="user-menu-trigger" data-action="toggle-user-menu" aria-expanded="'+S.userMenu+'" aria-label="사용자 메뉴">'+e(S.data.me.nickname)+' <span aria-hidden="true">⌄</span></button>'+(S.userMenu?'<div class="user-menu" role="group" aria-label="계정 메뉴"><button data-action="character" type="button">개인 설정</button><button class="friend-menu-item" data-action="friends" type="button">친구 관리<span class="friend-request-dot friend-menu-count" '+(pending?'':'hidden')+'>'+ (pending?count:'') +'</span></button>'+(admin?'<button data-action="admin" type="button">관리자 메뉴</button>':'')+(S.install?'<button data-action="install" type="button">앱 설치</button>':'')+'<button class="logout-item" data-action="logout" type="button">로그아웃</button></div>':'')+'</div><button class="friend-bell" type="button" data-action="open-notifications" aria-label="친구 알림'+(pending?' '+pending+'개':'')+'"><span class="bell-glyph" aria-hidden="true"><i class="bell-top"></i><i class="bell-base"></i></span><span class="friend-bell-count" '+(pending?'':'hidden')+'>'+ (pending?count:'') +'</span></button></div>';
 }
 export function roomList(S,{e,profilesFor}){
  const {rooms,me,votes}=S.data,admin=me.role==='admin',sorted=[...rooms].sort((a,b)=>b.created_at.localeCompare(a.created_at));

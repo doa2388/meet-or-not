@@ -1,4 +1,4 @@
-import {incomingFriends} from './permissions.js?v=20261224-15';
+import {incomingFriends} from './permissions.js?v=20261224-17';
 export function creatorControl(p,e){
  if(p.role==='admin')return '<span class="status">관리자</span>';
  return '<div class="member-permissions"><button type="button" class="creator-switch" role="switch" aria-checked="'+(p.can_create_room===true)+'" aria-label="'+e(p.nickname)+' 약속 만들기 권한" data-action="toggle-room-creator" data-id="'+e(p.id)+'"><span class="creator-label">약속 만들기</span><span class="switch-track" aria-hidden="true"><i></i></span></button><button type="button" class="btn danger" data-action="remove-member" data-id="'+e(p.id)+'">탈퇴</button></div>';
