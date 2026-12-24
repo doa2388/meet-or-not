@@ -35,3 +35,10 @@ button.friend-bell:active{transform:none;background:#ebe4dc}
 .friend-bell-count{position:absolute;right:0;top:0;background:#d85b60;color:#fff;border:1px solid var(--paper);border-radius:100px;min-width:17px;height:17px;display:grid;place-items:center;font-size:10px;line-height:1;font-weight:750;padding:0 3px;pointer-events:none}
 .friend-bell-count[hidden],.friend-menu-count[hidden]{display:none!important}
 @media(max-width:540px){.user-controls{gap:2px}button.friend-bell{width:35px;height:35px}.user-controls .user-menu-trigger{max-width:37vw}}
+
+/* Quiet, borderless header actions. The full tap target remains accessible. */
+.user-controls .user-menu-trigger,button.friend-bell{background:transparent;border:0;box-shadow:none;transition:none}
+.user-controls .user-menu-trigger{padding:9px 5px;color:var(--ink);min-height:40px}
+.user-controls .user-menu-trigger:active,button.friend-bell:active{background:transparent;transform:none;filter:none}
+.user-controls .user-menu-trigger:hover,button.friend-bell:hover{filter:none}
+@media(max-width:540px){.user-controls .user-menu-trigger{padding:8px 4px}.user-controls{gap:3px}}
