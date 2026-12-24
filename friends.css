@@ -9,9 +9,13 @@
 @media(max-width:420px){.member-admin-row{gap:8px}.member-admin-row>.avatar{width:36px;height:36px}.member-permissions{gap:4px}.creator-switch{font-size:11px;gap:5px}.friend-row-actions .btn{padding:7px 9px}}
 
 /* Species retain their original sprite, size and position; only detail-room actors become buttons. */
-.mini-actor-click{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;border-radius:8px;touch-action:manipulation}
-.mini-actor-click:hover,.mini-actor-click:focus-visible{outline:2px solid #fff5d3;outline-offset:2px;filter:drop-shadow(0 0 2px #573c2c77)}
-.mini-actor-click:active{filter:brightness(1.06)}
+/* Preserve the positioned translation even while a button is pressed.
+   The global button:active rule must never move a sprite away from its hitbox. */
+button.mini-actor-click{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;border-radius:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.mini-actor-click,button.mini-actor-click:active,button.mini-actor-click:hover,button.mini-actor-click:focus{transform:translate(-50%,-100%);transition:none;animation:none;filter:none;background:transparent}
+button.mini-actor-click>*{pointer-events:none}
+button.mini-actor-click:focus-visible{outline:2px solid #fff5d3;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){button.mini-actor-click:hover{outline:2px solid #fff5d3;outline-offset:2px}}
 .room-person-dialog{position:relative;width:min(100%,290px);text-align:center;justify-items:center;gap:11px;padding:24px 18px 18px}
 .room-person-dialog h2{font-size:18px;margin:0;overflow-wrap:anywhere;max-width:100%}
 .room-person-dialog .person-close{position:absolute;top:6px;right:8px;padding:5px 9px;font-size:18px}
