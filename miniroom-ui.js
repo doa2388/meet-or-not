@@ -1,8 +1,8 @@
 import {animalImage,savedChoice} from './animal-art.js?v=20261224-10';
-import {today} from './store.js?v=20261224-17';
-import {photoAlbum} from './album-ui.js?v=20261224-17';
-import {canCreate,canManage,incomingFriends} from './permissions.js?v=20261224-17';
-import {creatorControl} from './friends-ui.js?v=20261224-17';
+import {today} from './store.js?v=20261224-20';
+import {photoAlbum} from './album-ui.js?v=20261224-20';
+import {canCreate,canManage,incomingFriends} from './permissions.js?v=20261224-20';
+import {creatorControl} from './friends-ui.js?v=20261224-20';
 export const scenes={park:'공원',home:'집 안'};
 export function roomState(r,date=today()){return r.status==='cancelled'?'cancelled':r.status==='confirmed'&&r.confirmed_date<date?'finished':r.status==='confirmed'?'confirmed':'voting'}
 export const stateLabels={voting:'투표 중',confirmed:'확정! 그때 만나요',finished:'약속 종료',cancelled:'취소된 약속'};
@@ -54,7 +54,8 @@ export function roomDetail(S,{e,shortDate,calendar,countDates,profilesFor,friend
  const heading='<button class="text-btn back-link" data-action="rooms">‹ 약속방</button><div class="room-heading"><h1>'+e(r.title)+'</h1><span class="room-pill '+state+'">'+stateLabels[state]+'</span>'+(date?'<strong class="confirmed-meeting-date">'+date+'</strong>':'')+'</div>';
  const mini='<section class="room-scene-wrap">'+miniroom(r,profiles,votes,e,false,me.id)+'</section>';
  if(r.status!=='voting')return heading+mini+photoAlbum(S,r,profiles,e)+manage;
- const calendarCard='<section class="card vote-calendar">'+calendar(r,counts)+'<div class="summary"><span>'+(S.draft.length?S.draft.map(shortDate).join(' · '):'가능한 날짜를 선택해 주세요.')+'</span><strong>'+S.draft.length+'/5</strong></div><button class="btn full" data-action="save-votes" '+(!dirty?'disabled':'')+'>'+(dirty?'투표 저장':'저장된 투표')+'</button></section>';
+ const overLimit=S.draft.length>3;
+ const calendarCard='<section class="card vote-calendar">'+calendar(r,counts)+'<div class="summary"><span>'+(S.draft.length?S.draft.map(shortDate).join(' · '):'가능한 날짜를 선택해 주세요.')+'</span><strong>'+(overLimit?'기존 '+S.draft.length+'개':S.draft.length+'/3')+'</strong></div>'+(overLimit?'<p class="hint vote-limit-note">기존 투표는 유지돼요. 수정하려면 날짜를 3개 이하로 줄여 주세요.</p>':'')+'<button class="btn full" data-action="save-votes" '+(!dirty||overLimit?'disabled':'')+'>'+(dirty?'투표 저장':'저장된 투표')+'</button></section>';
  const results='<section class="card results-card"><button type="button" class="results-toggle" data-action="toggle-results" aria-expanded="'+S.resultsOpen+'">날짜별 투표 현황 <span>'+(S.resultsOpen?'접기 ⌃':'더보기 ⌄')+'</span></button>'+(S.resultsOpen?'<p class="hint">'+voted.length+'명 투표 · 참여 친구 '+profiles.length+'명</p>'+(rank.length?'<div class="rank">'+rank.map(([d,n])=>'<div class="rank-row"><span class="rank-date">'+shortDate(d)+'</span><div class="bar" aria-hidden="true"><span style="width:'+(100*n/Math.max(1,profiles.length))+'%"></span></div><span class="count">'+n+'명'+(n===profiles.length?' · 모두 가능':'')+'</span></div>').join('')+'</div>':'<div class="empty">아직 투표한 날짜가 없어요.</div>'):'')+'</section>';
  const participants=admin?'<section class="card"><div class="section-title"><h2>참여 친구</h2><span class="muted">'+profiles.length+'명</span></div>'+friendControls(r,profiles)+'<div class="participant-list">'+profiles.map(p=>{const ds=votes.filter(v=>v.room_id===r.id&&v.user_id===p.id).map(v=>v.date).sort();return '<div class="participant">'+avatar(p,true)+'<div class="detail"><b>'+e(p.nickname)+(p.id===me.id?' (나)':'')+'</b><p>'+(ds.length?ds.map(shortDate).join(' · '):'아직 선택하지 않음')+'</p></div><span class="status '+(ds.length?'done':'')+'">'+(ds.length?'투표함':'대기')+'</span></div>'}).join('')+'</div></section><section class="card form"><h2>날짜 및 시간 확정</h2><form id="confirm-form" class="form"><div class="grid-2"><div class="field"><label>최종 날짜</label><input type="date" name="date" min="'+r.start_date+'" max="'+r.end_date+'" value="'+(rank[0]?.[0]||r.start_date)+'" required></div><div class="field"><label>약속 시간</label><input type="time" name="time" required></div></div><button class="btn full" type="submit">약속 확정</button></form></section>':'';
  return heading+mini+calendarCard+results+participants+manage;

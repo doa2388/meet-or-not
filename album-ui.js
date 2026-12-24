@@ -1,4 +1,4 @@
-import {today} from './store.js?v=20261224-17';
+import {today} from './store.js?v=20261224-20';
 import {animalImage,savedChoice} from './animal-art.js?v=20261224-10';
 export const albumAllowed=(room,me,votes,members,date=today())=>room?.status==='confirmed'&&!!room.confirmed_date&&room.confirmed_date<=date&&members.some(x=>x.room_id===room.id&&x.user_id===me.id)&&votes.some(v=>v.room_id===room.id&&v.user_id===me.id&&v.date===room.confirmed_date);
 export const albumPeople=(room,profiles,votes)=>{const ids=new Set(votes.filter(v=>v.room_id===room.id&&v.date===room.confirmed_date).map(v=>v.user_id));return profiles.filter(p=>ids.has(p.id)).sort((a,b)=>a.id.localeCompare(b.id))};

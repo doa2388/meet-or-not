@@ -1,0 +1,67 @@
+/* Low-contrast surfaces, not boxed outlines. Pixel artwork is left intact. */
+:root {
+  background:#f8f6f3;
+  --line:#e8e5e3;
+  --paper:rgba(255,255,255,.87);
+  --purple:#695095;
+  --purple-light:#eee8f8;
+  --muted:#746e78;
+  --shadow:0 4px 22px #352f3908;
+  --soft-neutral:rgba(226,221,217,.48);
+  --soft-selected:#e4d8f5;
+  --soft-primary:#e8def7;
+  --soft-danger:rgba(217,125,118,.15);
+}
+.card,.room,.empty,.demo,.asset-slot,.mini-room-card,.room-scene-wrap,
+.user-menu,.avatar,.mini-fallback,.album-dialog,.album-dialog-image,
+.confirmed-banner,.cancelled-banner{border:0}
+.card,.room,.mini-room-card,.room-scene-wrap{box-shadow:var(--shadow)}
+.empty{background:var(--soft-neutral)}
+.btn,.btn.secondary,.btn.ghost,.btn.danger,.manage-actions .btn.danger{
+  border:0;box-shadow:none
+}
+.btn{background:var(--soft-primary);color:#594080}
+.btn.secondary{background:var(--soft-neutral);color:var(--ink)}
+.btn.ghost{background:rgba(232,224,245,.48);color:var(--purple)}
+.btn.danger{background:var(--soft-danger);color:#973d3b}
+.btn:not(:disabled):hover{filter:brightness(.97)}
+.room:hover,.mini-room-card:hover{filter:brightness(.985)}
+.user-menu{background:#fffdfc;box-shadow:0 8px 30px #33283d16}
+.user-menu button:hover{background:var(--soft-neutral)}
+.user-menu .logout-item{border-top:1px solid var(--line)}
+.user-controls .user-menu-trigger,button.friend-bell{background:transparent;border:0;box-shadow:none}
+.friend-bell-count{border:0}
+.room-state-dot{box-shadow:none}
+input:not([type=radio]):not([type=checkbox]),textarea,select{
+  border:0;background:rgba(237,233,229,.60)
+}
+input[type=radio],input[type=checkbox]{accent-color:var(--purple)}
+.tabs,.animal-tabs,.character-tabs,.friend-picker,.summary{background:var(--soft-neutral)}
+.tabs .current,.animal-tabs .current,.character-tabs .current,
+.character-editor .animal-tabs .current{background:var(--soft-selected);box-shadow:none;color:var(--purple)}
+.character-option,.character-option.selected,.scene-choice,.scene-choice:has(input:checked),
+.swatch,.swatch.selected{border:0;box-shadow:none}
+.character-option,.scene-choice{background:var(--soft-neutral)}
+.character-option.selected,.scene-choice:has(input:checked),.swatch.selected{background:var(--soft-selected);color:var(--purple)}
+.character-option,.character-option.selected{padding:9px 4px}
+.customization .profile-options .character-option,
+.customization .profile-options .character-option.selected{padding:3px}
+.day,.day.selected,.day.confirmed,.day.out{border:0;box-shadow:none}
+.day{background:rgba(233,229,225,.47)}
+.day.selected{background:var(--soft-selected);color:#54367d}
+.day.confirmed{background:#dceee2;color:#326a4b}
+.day.out{background:transparent;color:#a8a3a7;opacity:.75}
+.compact-calendar{display:grid;gap:16px}
+.calendar-month{min-width:0}
+.calendar-month+.calendar-month{border-top:1px solid var(--line);padding-top:15px}
+.calendar-month-title{font-size:14px;line-height:1.5;font-weight:750;margin:0 0 8px;color:var(--ink)}
+.calendar-blank{min-width:0}
+.vote-calendar .summary{background:var(--soft-neutral)}
+.vote-calendar .summary strong{white-space:nowrap}
+.vote-calendar .vote-limit-note{margin:-5px 0 12px}
+button.polaroid:hover:not(:focus-visible){outline:none;filter:brightness(1.02)}
+button.mini-actor-click:hover:not(:focus-visible){outline:none}
+@media(max-width:360px){
+ .customization .profile-options .character-option,
+ .customization .profile-options .character-option.selected{padding:2px}
+}
