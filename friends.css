@@ -29,13 +29,9 @@ button.mini-actor-click:focus-visible{outline:2px solid #fff5d3;outline-offset:2
 /* Separate, quiet notification bell with a pending-request counter. */
 .user-controls{display:flex;align-items:center;gap:7px;min-width:0}
 .user-controls .user-menu-trigger{max-width:38vw}
-button.friend-bell{position:relative;flex-shrink:0;width:41px;height:41px;display:grid;place-items:center;color:var(--ink);background:transparent;border:0;border-radius:9px;padding:0;touch-action:manipulation;transition:none}
+button.friend-bell{position:relative;flex-shrink:0;width:41px;height:41px;display:grid;place-items:center;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0;touch-action:manipulation;transition:none}
 button.friend-bell:active{transform:none;background:#ebe4dc}
-.bell-glyph{position:relative;width:20px;height:21px;display:block;pointer-events:none}
-.bell-glyph:before{content:"";position:absolute;left:3px;top:4px;width:14px;height:12px;border:2px solid currentColor;border-bottom:0;border-radius:9px 9px 2px 2px;box-sizing:border-box}
-.bell-glyph:after{content:"";position:absolute;left:8px;top:17px;width:4px;height:3px;border-radius:0 0 3px 3px;background:currentColor}
-.bell-top{position:absolute;top:1px;left:9px;width:2px;height:4px;background:currentColor;border-radius:2px}
-.bell-base{position:absolute;top:15px;left:1px;width:18px;height:2px;background:currentColor;border-radius:1px}
+.bell-glyph{display:block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui,sans-serif;font-size:20px;line-height:1;pointer-events:none}
 .friend-bell-count{position:absolute;right:0;top:0;background:#d85b60;color:#fff;border:1px solid var(--paper);border-radius:100px;min-width:17px;height:17px;display:grid;place-items:center;font-size:10px;line-height:1;font-weight:750;padding:0 3px;pointer-events:none}
 .friend-bell-count[hidden],.friend-menu-count[hidden]{display:none!important}
 @media(max-width:540px){.user-controls{gap:2px}button.friend-bell{width:35px;height:35px}.user-controls .user-menu-trigger{max-width:37vw}}

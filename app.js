@@ -1,4 +1,4 @@
-import {miniroom,roomPeople,roomList,roomDetail,adminPanel,userMenu,scenePicker} from './miniroom-ui.js?v=20261224-17';
+import {miniroom,roomPeople,roomList,roomDetail,adminPanel,userMenu,scenePicker} from './miniroom-ui.js?v=20261224-18';
 import {api,demoMode,today,addDays} from './store.js?v=20261224-17';
 import {animals,animalImage,savedChoice,validChoice,defaultChoice} from './animal-art.js?v=20261224-10';
 import {newDraft,profileEditor} from './profile-ui.js?v=20261224-11';
